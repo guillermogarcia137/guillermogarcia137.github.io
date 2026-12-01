@@ -1,0 +1,54 @@
+name: Compilar GGP BD para publicación
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ggp-bd-release.yml'
+permissions:
+  contents: write
+concurrency:
+  group: ggp-bd-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener web GGP
+        uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Obtener aplicación GGP BD
+        uses: actions/checkout@v4
+        with:
+          repository: guillermogarcia137/GGP-BD
+          ref: 37d57064ea829dbfccaa69ac888d89ca2a5d9833
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Instalar, probar y compilar
+        working-directory: app
+        run: |
+          npm ci
+          npm test
+          npm run build
+          test -s dist/index.html
+      - name: Preparar publicación sin modificar el resto de la web
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/ggp-bd
+          if [ ! -f site/ggp-bd/legacy.html ]; then
+            cp site/ggp-bd/index.html site/ggp-bd/legacy.html
+          fi
+          cp -a app/dist/. site/ggp-bd/
+          test -s site/ggp-bd/index.html
+          git -C site config user.name "github-actions[bot]"
+          git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C site switch -c "deploy/ggp-bd-${GITHUB_RUN_ID}"
+          git -C site add -- ggp-bd/
+          git -C site diff --cached --quiet && exit 0
+          git -C site commit -m "Publicar GGP BD en /ggp-bd/"
+          git -C site push origin "HEAD:refs/heads/deploy/ggp-bd-${GITHUB_RUN_ID}"
