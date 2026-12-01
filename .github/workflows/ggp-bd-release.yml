@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: guillermogarcia137/GGP-BD
-          ref: e25fd32884edde880067a144156a750ea0126
+          ref: cc760bc5ce8f8113d21008e720de9936144a1a72
           path: app
           persist-credentials: false
       - uses: actions/setup-node@v4
