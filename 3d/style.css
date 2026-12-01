@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#11121c;--panel:#1a1c2a;--fg:#f1f2fa;--muted:#a1a5b8;--line:#303346;--accent:#a9a9ff;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#11121c;--panel:#1a1c2a;--fg:#f1f2fa;--muted:#a1a5b8;--line:#303346;--accent:#a9a9ff;font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif}
 [data-theme=navy]{--bg:#0e1725;--panel:#162337;--line:#293b52;--accent:#9abfff}
 [data-theme=graphite]{--bg:#171717;--panel:#212121;--line:#3a3a3a;--accent:#e0e0e0}
 [data-theme=oled]{--bg:#000;--panel:#101010;--line:#292929;--accent:#b1adff}
