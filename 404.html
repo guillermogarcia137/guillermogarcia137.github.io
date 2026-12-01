@@ -2,6 +2,12 @@
 <html lang="es">
   <!-- PÁGINA 404: reutiliza los temas del menú. El index principal del sitio no se modifica. -->
   <head>
+    <!-- GGP 3D: normalize only the catalog entry route; retain genuine 404s. -->
+    <script>
+      if (/^\/3d\/?$/i.test(location.pathname) && location.pathname !== "/3d/") {
+        location.replace("/3d/" + location.search + location.hash);
+      }
+    </script>
     <meta charset="utf-8" />
     <meta name="theme-color" content="#0a1020" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
