@@ -8,7 +8,7 @@ body {
     min-height: 100dvh;
     padding: 4vh 5%;
     background: #173e76 url(../img/fondo2.avif) center / cover no-repeat fixed;
-    font-family: 'StarWars', sans-serif;
+    font-family: 'Space Grotesk', Arial, sans-serif;
     font-size: clamp(16px, 1.3vw, 24px);
     color: white;
 }

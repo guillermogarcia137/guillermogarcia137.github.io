@@ -1,6 +1,6 @@
 /* Identidad original: fondo2.avif, panel marino y enlaces azul vivo.
    El flujo normal permite ampliar texto sin solapar el título y los enlaces. */
-:root { color-scheme:dark; --fondo:#173e76; --panel:#0b1f3a; --azul:#4da6ff; --resaltado:#1769aa; --texto:white; font:110%/1.55 Arial,sans-serif; }
+:root { color-scheme:dark; --fondo:#173e76; --panel:#0b1f3a; --azul:#4da6ff; --resaltado:#1769aa; --texto:white; font: 110%/1.55 "Space Grotesk", Arial, sans-serif; }
 * { box-sizing:border-box; }
 html { scroll-padding-top:1rem; }
 body { margin:0; min-height:100vh; color:var(--texto); background:var(--fondo); }

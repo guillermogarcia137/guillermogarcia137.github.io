@@ -13,7 +13,8 @@
   --tono-a: #133b78;
   --tono-b: #0d2243;
   font:
-    16px/1.6 system-ui,
+    16px/1.6 'Space Grotesk',
+    system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
