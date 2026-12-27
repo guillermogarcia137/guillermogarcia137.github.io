@@ -106,3 +106,12 @@
  .feedback-item .meta{flex-wrap:wrap}
 }
 @media(max-width:360px){.wrap{padding-inline:12px}.grid{gap:16px 8px}.tile h2{font-size:14px}}
+
+/* Enlace a la calculadora: siempre arriba a la derecha. En móvil el tema baja a la segunda fila. */
+.budget-nav{white-space:nowrap;padding:9px 15px}
+@media(max-width:700px){
+ .nav .budget-nav{grid-row:1;grid-column:2 / 4;justify-self:end;font-size:14px}
+ .nav .favorites-nav{grid-column:2}
+ .nav .theme{grid-row:2;grid-column:3}
+ .theme select{width:min(150px,34vw)}
+}

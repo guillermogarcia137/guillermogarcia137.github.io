@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+  <!-- CALCULADORA DE PRESUPUESTOS 3D
+       index.html: estructura · precio.css: aspecto · precio.js: pantalla y datos
+       calculo.js: fórmulas · matriz.js: letras de puntos · pdf.js: documento para el cliente -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Calcula el precio de una impresión 3D, guarda presupuestos y crea el PDF para el cliente." />
+    <title>Calcular presupuesto 3D</title>
+    <!-- Recupera la apariencia antes de pintar la página para evitar un destello. -->
+    <script>
+      try {
+        const apariencia = localStorage.getItem("p3d-apariencia");
+        if (apariencia) document.documentElement.dataset.apariencia = apariencia;
+      } catch {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="precio.css" />
+    <!-- Bibliotecas externas: jsPDF crea el PDF y JSZip abre los archivos .3mf. -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous"></script>
+    <script type="module" src="precio.js"></script>
+  </head>
+  <body>
+    <header class="cabecera">
+      <a class="volver" href="../">Catálogo 3D</a>
+      <!-- En ordenador va en la cabecera; en móvil el CSS la fija abajo. -->
+      <nav class="secciones" aria-label="Secciones">
+        <button type="button" data-seccion="presupuesto"><span data-icono="recibo"></span>Presupuesto</button>
+        <button type="button" data-seccion="pendientes"><span data-icono="cubo"></span><span id="texto-pendientes">Pendientes</span></button>
+        <button type="button" data-seccion="historial"><span data-icono="barras"></span>Historial</button>
+        <button type="button" data-seccion="ajustes"><span data-icono="mandos"></span>Ajustes</button>
+      </nav>
+      <span class="numero" id="numero-presupuesto">Nuevo</span>
+    </header>
+
+    <main>
+      <!-- PRESUPUESTO -->
+      <section id="presupuesto" class="dos-columnas">
+        <div class="formulario">
+          <h1>Presupuesto</h1>
+          <div class="panel campos">
+            <label class="medio">Cliente<input id="cli" autocomplete="off" /></label>
+            <label class="medio">Trabajo<input id="trab" placeholder="Ej.: pedido de soportes" /></label>
+          </div>
+
+          <div id="piezas"></div>
+          <div class="fila-acciones">
+            <button type="button" class="boton" id="anadir-pieza">Añadir pieza</button>
+            <select id="elegir-catalogo" aria-label="Añadir una pieza del catálogo"></select>
+          </div>
+
+          <div class="panel campos">
+            <h2>Extras</h2>
+            <label class="medio">Envío (€)<input id="envio" type="number" min="0" step="any" inputmode="decimal" value="0" /></label>
+            <label class="interruptor medio">Urgente<input type="checkbox" id="urg" /></label>
+          </div>
+        </div>
+
+        <!-- Resumen: en ordenador acompaña al formulario al bajar. -->
+        <aside class="resumen" id="resumen-precio" aria-label="Resumen del precio">
+          <div class="visor">
+            <span>Precio final</span>
+            <div id="visor-precio" role="img"></div>
+          </div>
+          <div class="panel">
+            <h2>Desglose</h2>
+            <dl id="desglose"></dl>
+          </div>
+          <div class="panel">
+            <h2>Guardar y enviar</h2>
+            <label>Estado<select id="estado"></select></label>
+            <label class="interruptor">Desglose en el PDF<input type="checkbox" id="pdf-desglose" checked /></label>
+            <label class="interruptor">Margen en línea aparte<input type="checkbox" id="pdf-margen" /></label>
+            <div class="botones">
+              <button type="button" class="boton principal" id="guardar">Guardar presupuesto</button>
+              <button type="button" class="boton" id="crear-pdf">Crear PDF</button>
+              <a class="boton" id="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+              <button type="button" class="boton" id="copiar">Copiar texto</button>
+              <button type="button" class="boton" id="nuevo">Nuevo presupuesto</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- PENDIENTES -->
+      <section id="pendientes" hidden>
+        <h1>Pendientes</h1>
+        <div id="lista-pendientes"></div>
+      </section>
+
+      <!-- HISTORIAL -->
+      <section id="historial" hidden>
+        <h1>Historial</h1>
+        <div class="pareja">
+          <div class="panel" id="resumen-mes"></div>
+          <div class="panel" id="grafico"></div>
+        </div>
+        <div id="lista-historial"></div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section id="ajustes" hidden>
+        <h1>Ajustes</h1>
+        <div class="columnas-ajustes">
+          <div class="panel campos">
+            <h2>Tarifas</h2>
+            <label>Consumo (W)<input id="w" type="number" min="0" step="any" inputmode="decimal" value="200" /></label>
+            <label>Luz (€/kWh)<input id="kwh" type="number" min="0" step="any" inputmode="decimal" value="0.15" /></label>
+            <label>Desgaste (€/h)<input id="des" type="number" min="0" step="any" inputmode="decimal" value="0.25" /></label>
+            <label>Mano de obra (€/h)<input id="mo" type="number" min="0" step="any" inputmode="decimal" value="0.80" /></label>
+            <label>Margen (%)<input id="mar" type="number" min="0" step="any" inputmode="decimal" value="40" /></label>
+            <label>IVA (%)<input id="iva" type="number" min="0" step="any" inputmode="decimal" value="0" /></label>
+            <label>Merma (%)<input id="merma" type="number" min="0" step="any" inputmode="decimal" value="10" /></label>
+            <label>Merma con AMS (%)<input id="mermaams" type="number" min="0" step="any" inputmode="decimal" value="25" /></label>
+            <label>Suplemento AMS (€)<input id="sup" type="number" min="0" step="any" inputmode="decimal" value="2" /></label>
+            <label>Pedido mínimo (€)<input id="min" type="number" min="0" step="any" inputmode="decimal" value="4" /></label>
+            <label>Urgencia (%)<input id="urgp" type="number" min="0" step="any" inputmode="decimal" value="20" /></label>
+            <label>Descuento desde (uds.)<input id="dtoq" type="number" min="0" step="any" inputmode="decimal" value="10" /></label>
+            <label>Descuento (%)<input id="dtop" type="number" min="0" step="any" inputmode="decimal" value="10" /></label>
+          </div>
+
+          <div class="panel campos">
+            <h2>Mi negocio</h2>
+            <p class="nota completo">Estos datos salen en el PDF.</p>
+            <label class="medio">Nombre<input id="biz" /></label>
+            <label class="medio">NIF (opcional)<input id="nif" /></label>
+            <label class="completo">Contacto, un dato por línea<textarea id="cont" rows="2" placeholder="Teléfono, correo…"></textarea></label>
+            <label class="completo">Condiciones<textarea id="cond" rows="3" placeholder="Ej.: pago por Bizum al recoger. Entrega en 3-5 días."></textarea></label>
+            <label class="completo">Logotipo<input id="archivo-logo" type="file" accept="image/*" /></label>
+            <img id="imagen-logo" alt="Tu logotipo" hidden />
+            <button type="button" class="boton completo" id="quitar-logo" hidden>Quitar logotipo</button>
+          </div>
+
+          <div class="panel">
+            <h2>Filamentos</h2>
+            <div class="fila-filamento nota" aria-hidden="true"><span>Nombre</span><span>€/kg</span><span>Stock (g)</span></div>
+            <div id="filamentos"></div>
+            <button type="button" class="boton" id="anadir-filamento">Añadir filamento</button>
+          </div>
+
+          <div class="panel">
+            <h2>Piezas guardadas</h2>
+            <div id="lista-catalogo"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Copia de seguridad</h2>
+            <p class="nota">Los datos se guardan solo en este navegador. Para llevarlos a otro dispositivo, guarda una copia y restáurala allí.</p>
+            <div class="botones">
+              <button type="button" class="boton" id="guardar-copia">Guardar copia</button>
+              <button type="button" class="boton" id="restaurar-copia">Restaurar copia</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Apariencia</h2>
+            <label>Tema<select id="apariencia">
+              <option value="">Como el sistema</option>
+              <option value="clara">Claro</option>
+              <option value="oscura">Oscuro</option>
+            </select></label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Total siempre visible en móvil. Al pulsarlo se baja hasta el desglose. -->
+    <button type="button" class="total-movil" id="total-movil"><span>Precio final</span><strong id="total-texto"></strong></button>
+    <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+
+    <input id="archivo-3mf" type="file" accept=".3mf" hidden />
+    <input id="archivo-copia" type="file" accept=".json,application/json" hidden />
+    <noscript>Activa JavaScript para usar la calculadora.</noscript>
+  </body>
+</html>

@@ -6,6 +6,7 @@
 - `proyectos/index.html`: catálogo con Focusrite, aplicaciones y repositorios. `menu.js` controla los filtros y la búsqueda; los archivos `temas.*` conservan el selector de apariencia. La guía de esa carpeta explica el JavaScript.
 - `proyectos/Focusrite/interfaz.html`: panel de audio, trasladado desde `Proyectos/Focusrite`. La carpeta con mayúscula ya no se utiliza: GitHub distingue las mayúsculas de las minúsculas.
 - `Lenguajedemarcas/indexLenguajeDeMarcas.html`: acceso a los ejercicios de ambas copias, al PDF de CSS y a la práctica de HTML recuperada del área de preparación de Git.
+- `3d/precio/`: calculadora de presupuestos 3D. `404.html` carga `3d/redirecciones.js`, que lleva a ella `/presupuesto`, `/precios` y variantes. El código fuente de `3d/` está en el repositorio 3D.
 - `web-ggp-extra/`: herramientas locales de Java y webs de interés, incorporadas al repositorio.
 - `personal/`: demos y pruebas existentes, conservadas.
 
