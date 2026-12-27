@@ -273,7 +273,7 @@ function actualizarPrecio() {
   elemento("visor-precio").setAttribute("aria-label", total);
   elemento("total-texto").textContent = total;
   elemento("desglose").innerHTML = resultado.lineas.map(filaDato).join("");
-  elemento("numero-presupuesto").textContent = actual.num || "Nuevo";
+  elemento("numero-presupuesto").textContent = actual.num || "";
   resumenTexto = [`Presupuesto impresión 3D${actual.num ? ` ${actual.num}` : ""}`,
     ...resultado.lineas.map(([nombre, importe]) => `${nombre}: ${euros(importe)}`), `TOTAL: ${total}`].join("\n");
   elemento("whatsapp").href = `https://wa.me/?text=${encodeURIComponent(resumenTexto)}`;
