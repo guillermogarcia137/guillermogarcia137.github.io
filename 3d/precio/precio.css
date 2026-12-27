@@ -49,9 +49,11 @@ main { max-width: 1240px; margin: auto; padding: 16px max(16px, env(safe-area-in
 .titulo-pieza { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 label { display: block; font-size: 14px; color: var(--suave); min-width: 0; }
 /* 16px evita que iOS amplíe la página al tocar un campo. */
-input:not([type="checkbox"]), select, textarea { display: block; width: 100%; min-width: 0; min-height: 46px; margin-top: 6px; padding: 10px 12px; font-size: 16px; color: var(--texto); background: var(--campo); border: 1px solid transparent; border-radius: 10px; }
+input:not([type="checkbox"]), select, textarea { display: block; width: 100%; min-width: 0; min-height: 46px; margin-top: 6px; padding: 10px 12px; font-size: 16px; color: var(--texto); background-color: var(--campo); border: 1px solid transparent; border-radius: 10px; }
 input:hover, select:hover, textarea:hover { border-color: var(--linea); }
 textarea { resize: vertical; }
+/* Flecha propia: la del navegador queda pegada al borde y no se puede mover. */
+select { appearance: none; padding-right: 42px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
 option { background: var(--panel); color: var(--texto); }
 ::placeholder { color: var(--suave); opacity: 1; }
 input[type="file"]::file-selector-button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--texto); font-weight: 600; padding: 0 10px 0 0; }
@@ -76,7 +78,7 @@ input[type="checkbox"] { flex: none; appearance: none; margin: 0; }
 .fila-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .fila-acciones > * { flex: 1 1 140px; }
 .formulario > .fila-acciones .boton { background: var(--panel); }
-.fila-acciones select { margin: 0; border-radius: 23px; padding-inline: 16px; background: var(--panel); }
+.fila-acciones select { flex-basis: 220px; margin: 0; border-radius: 23px; padding-inline: 18px 46px; background-color: var(--panel); background-position: right 20px center; }
 .campos .fila-acciones { grid-column: 1 / -1; margin: 0; }
 
 /* ---------- Visor del precio ---------- */
